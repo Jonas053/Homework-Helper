@@ -2,6 +2,9 @@
 $(function () {
   let assignments = AssignmentStorage.load();
   let editingId = null;
+  let currentPage = 1;
+  const selectedAssignmentIds = new Set();
+  const pageSize = 10;
   const $dialog = $("#assignment-dialog");
   const todayText = toLocalDateString(new Date());
 
@@ -29,7 +32,8 @@ $(function () {
     const $card = $("<article>").addClass("assignment-card").attr("data-id", assignment.id);
     if (allowSelection) {
       $card.append($("<label>").addClass("assignment-select").append(
-        $("<input>").attr({ type: "checkbox", "aria-label": `選取${assignment.title}` }).attr("data-select-id", assignment.id)
+        $("<input>").attr({ type: "checkbox", "aria-label": `選取${assignment.title}` })
+          .attr("data-select-id", assignment.id).prop("checked", selectedAssignmentIds.has(assignment.id))
       ));
     }
 
@@ -63,19 +67,43 @@ $(function () {
 
   function renderAssignments() {
     const sorted = [...assignments].sort((a, b) => a.deadline.localeCompare(b.deadline));
-    const upcoming = sorted.filter((item) => !item.completed).slice(0, 5);
+    const weekEnd = new Date();
+    weekEnd.setDate(weekEnd.getDate() + 7);
+    const weekEndText = toLocalDateString(weekEnd);
+    // 準備期間與未來一週重疊，或截止日期在這週內，都列為近期作業。
+    const upcoming = sorted.filter((item) => AssignmentUtils.isUpcoming(item, todayText, weekEndText));
+
+    const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+    currentPage = Math.min(currentPage, totalPages);
+    const pageStart = (currentPage - 1) * pageSize;
+    const visibleAssignments = AssignmentUtils.getPage(sorted, currentPage, pageSize);
     $("#all-assignment-list").empty();
     $("#home-assignment-list").empty();
-    sorted.forEach((item) => $("#all-assignment-list").append(makeAssignmentCard(item, true)));
+    visibleAssignments.forEach((item) => $("#all-assignment-list").append(makeAssignmentCard(item, true)));
     upcoming.forEach((item) => $("#home-assignment-list").append(makeAssignmentCard(item, false)));
+    renderPagination(totalPages);
 
     $("#assignment-empty").prop("hidden", sorted.length > 0);
     $("#home-empty").prop("hidden", upcoming.length > 0);
     $("#bulk-toolbar").prop("hidden", sorted.length === 0);
-    $("#assignment-count-label").text(`共 ${sorted.length} 項作業`);
+    $("#assignment-count-label").text(`共 ${sorted.length} 項作業，顯示第 ${sorted.length ? pageStart + 1 : 0}–${Math.min(pageStart + pageSize, sorted.length)} 項`);
     $("#total-count").html(`${sorted.length} <small>項</small>`);
     $("#pending-count").html(`${assignments.filter((item) => !item.completed).length} <small>項</small>`);
-    $("#select-all-assignments").prop("checked", false);
+    const visibleIds = visibleAssignments.map((item) => item.id);
+    $("#select-all-assignments").prop("checked", visibleIds.length > 0 && visibleIds.every((id) => selectedAssignmentIds.has(id)));
+    $("#selected-count-label").text(`已選取 ${selectedAssignmentIds.size} 項`);
+  }
+
+  function renderPagination(totalPages) {
+    const $pagination = $("#assignment-pagination").empty();
+    $pagination.prop("hidden", totalPages <= 1);
+    if (totalPages <= 1) return;
+
+    $pagination.append($("<button>").attr({ type: "button", "data-page": currentPage - 1, disabled: currentPage === 1 })
+      .addClass("page-button").text("上一頁"));
+    $pagination.append($("<span>").addClass("page-indicator").text(`第 ${currentPage} / ${totalPages} 頁`));
+    $pagination.append($("<button>").attr({ type: "button", "data-page": currentPage + 1, disabled: currentPage === totalPages })
+      .addClass("page-button").text("下一頁"));
   }
 
   function openForm(assignment = null) {
@@ -140,6 +168,11 @@ $(function () {
 
     try {
       saveAssignments(nextAssignments);
+      if (!editingId) {
+        const sortedNext = [...nextAssignments].sort((a, b) => a.deadline.localeCompare(b.deadline));
+        const newIndex = sortedNext.findIndex((item) => item.id === nextAssignments[nextAssignments.length - 1].id);
+        currentPage = Math.floor(newIndex / pageSize) + 1;
+      }
       renderAssignments();
       $dialog[0].close();
       editingId = null;
@@ -164,21 +197,35 @@ $(function () {
     }
     if (action === "delete" && window.confirm(`確定刪除「${assignment.title}」嗎？`)) {
       saveAssignments(assignments.filter((item) => item.id !== assignment.id));
+      selectedAssignmentIds.delete(assignment.id);
       renderAssignments();
     }
   });
 
   // 批次勾選只作用於作業管理清單。
   $("#all-assignment-list").on("change", "[data-select-id]", function () {
-    const allCount = $("#all-assignment-list [data-select-id]").length;
-    const checkedCount = $("#all-assignment-list [data-select-id]:checked").length;
-    $("#select-all-assignments").prop("checked", allCount > 0 && checkedCount === allCount);
+    const id = $(this).attr("data-select-id");
+    if (this.checked) selectedAssignmentIds.add(id);
+    else selectedAssignmentIds.delete(id);
+    const visibleIds = $("#all-assignment-list [data-select-id]").map(function () { return this.dataset.selectId; }).get();
+    $("#select-all-assignments").prop("checked", visibleIds.length > 0 && visibleIds.every((visibleId) => selectedAssignmentIds.has(visibleId)));
+    $("#selected-count-label").text(`已選取 ${selectedAssignmentIds.size} 項`);
   });
   $("#select-all-assignments").on("change", function () {
-    $("#all-assignment-list [data-select-id]").prop("checked", this.checked);
+    $("#all-assignment-list [data-select-id]").each((_, checkbox) => {
+      const id = checkbox.dataset.selectId;
+      if (this.checked) selectedAssignmentIds.add(id);
+      else selectedAssignmentIds.delete(id);
+      checkbox.checked = this.checked;
+    });
+    $("#selected-count-label").text(`已選取 ${selectedAssignmentIds.size} 項`);
+  });
+  $("#assignment-pagination").on("click", "[data-page]", function () {
+    currentPage = Number($(this).attr("data-page"));
+    renderAssignments();
   });
   $("[data-action='bulk-delete']").on("click", function () {
-    const selectedIds = $("#all-assignment-list [data-select-id]:checked").map(function () { return this.dataset.selectId; }).get();
+    const selectedIds = [...selectedAssignmentIds];
     if (selectedIds.length === 0) {
       window.alert("請先勾選要刪除的作業。");
       return;
@@ -186,6 +233,7 @@ $(function () {
     if (!window.confirm(`確定刪除選取的 ${selectedIds.length} 項作業嗎？`)) return;
     const selected = new Set(selectedIds);
     saveAssignments(assignments.filter((item) => !selected.has(item.id)));
+    selectedAssignmentIds.clear();
     renderAssignments();
   });
 
