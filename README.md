@@ -4,7 +4,7 @@
 
 ## 目前進度
 
-- 第一階段：完成響應式頁面骨架與主頁、作業管理、統計圖表、行事曆的示意版面。
+- 第一階段：完成響應式頁面骨架與主頁、作業管理、統計圖表、行事曆的初始版面。
 - 第二階段：加入作業資料格式、新增表單與 LocalStorage 保存。
 - 第三階段：加入作業編輯、刪除、完成狀態切換與批次刪除。
 - 額外調整：近期清單只列出未來一週內的準備期間或截止日期；管理清單每頁顯示 10 筆。
@@ -16,6 +16,23 @@
 ## 開啟方式
 
 直接以瀏覽器開啟 `index.html`。新增的作業會保存在目前瀏覽器的 LocalStorage。
+
+## GitHub Pages 發布
+
+本專案是靜態網站，GitHub Pages 可直接從儲存庫根目錄發布，不需要建置指令或後端服務。
+
+1. 在 GitHub 建立一個空白儲存庫，不要預先加入 README 或其他檔案。
+2. 在這個資料夾設定遠端網址並推送 `main` 分支：
+
+   ```sh
+   git remote add origin https://github.com/你的帳號/你的儲存庫.git
+   git push -u origin main
+   ```
+
+3. 在 GitHub 儲存庫的 **Settings → Pages → Build and deployment**，選擇 **Deploy from a branch**、`main` 與 `/(root)`，再按 **Save**。
+4. 等待 GitHub Pages 部署完成後，網址會是 `https://你的帳號.github.io/你的儲存庫/`。
+
+作業資料只保存在使用者目前的瀏覽器，不會隨網站發布到 GitHub。請定期使用「資料備份」匯出 JSON。
 
 ## 專案結構
 

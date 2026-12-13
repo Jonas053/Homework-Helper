@@ -17,7 +17,7 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="主要導覽">
-      <a class="brand" href="#home" aria-label="課程作業小幫手首頁">
+      <a class="brand" href="#home" data-view="home" aria-label="課程作業小幫手首頁">
         <span class="brand-mark">課</span><span>課程作業小幫手</span>
       </a>
       <p class="nav-label">工作區</p>
@@ -40,7 +40,7 @@
         <div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1 id="page-title">早安，準備好開始了嗎？</h1><p class="subheading">看看接下來需要處理的作業。</p></div></div>
         <div class="summary-grid">
           <article class="summary-card"><span class="summary-icon accent-bg">◷</span><div><p>尚未完成</p><strong id="pending-count">0 <small>項</small></strong></div></article>
-          <article class="summary-card"><span class="summary-icon">✓</span><div><p>本週已完成</p><strong>0 <small>項</small></strong></div></article>
+          <article class="summary-card"><span class="summary-icon">✓</span><div><p>本週已完成</p><strong id="weekly-completed-count">0 <small>項</small></strong></div></article>
           <article class="summary-card"><span class="summary-icon">▦</span><div><p>總作業數</p><strong id="total-count">0 <small>項</small></strong></div></article>
         </div>
         <section class="panel">

@@ -90,6 +90,8 @@ $(function () {
     $("#assignment-count-label").text(`共 ${sorted.length} 項作業，顯示第 ${sorted.length ? pageStart + 1 : 0}–${Math.min(pageStart + pageSize, sorted.length)} 項`);
     $("#total-count").html(`${sorted.length} <small>項</small>`);
     $("#pending-count").html(`${assignments.filter((item) => !item.completed).length} <small>項</small>`);
+    const weeklySummary = AssignmentUtils.getStatistics(assignments).weeklyCompletions;
+    $("#weekly-completed-count").html(`${weeklySummary[weeklySummary.length - 1].count} <small>項</small>`);
     const visibleIds = visibleAssignments.map((item) => item.id);
     $("#select-all-assignments").prop("checked", visibleIds.length > 0 && visibleIds.every((id) => selectedAssignmentIds.has(id)));
     $("#selected-count-label").text(`已選取 ${selectedAssignmentIds.size} 項`);
