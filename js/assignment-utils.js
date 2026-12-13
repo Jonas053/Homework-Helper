@@ -27,5 +27,20 @@ window.AssignmentUtils = (function () {
     return items.slice(start, start + pageSize);
   }
 
-  return { getPreparationStartDate, isUpcoming, getPage };
+  // 回傳作業在指定日期的行事曆狀態；完成後只保留截止日事件。
+  function getCalendarEventType(assignment, dateText) {
+    if (assignment.completed) {
+      return assignment.deadline === dateText ? "completed" : null;
+    }
+    if (assignment.preparationDays > 0) {
+      const startDate = getPreparationStartDate(assignment.deadline, assignment.preparationDays);
+      if (dateText === startDate) return "preparation-start";
+      if (dateText === assignment.deadline) return "deadline";
+      if (dateText > startDate && dateText < assignment.deadline) return "preparation";
+      return null;
+    }
+    return assignment.deadline === dateText ? "deadline" : null;
+  }
+
+  return { getPreparationStartDate, isUpcoming, getPage, getCalendarEventType };
 })();

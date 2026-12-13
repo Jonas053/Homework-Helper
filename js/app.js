@@ -7,6 +7,7 @@ $(function () {
   const pageSize = 10;
   const $dialog = $("#assignment-dialog");
   const todayText = toLocalDateString(new Date());
+  let shownMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
   // 將本地日期轉成 YYYY-MM-DD，避免 UTC 時區換算造成日期偏移。
   function toLocalDateString(date) {
@@ -92,6 +93,75 @@ $(function () {
     const visibleIds = visibleAssignments.map((item) => item.id);
     $("#select-all-assignments").prop("checked", visibleIds.length > 0 && visibleIds.every((id) => selectedAssignmentIds.has(id)));
     $("#selected-count-label").text(`已選取 ${selectedAssignmentIds.size} 項`);
+    renderCalendar();
+  }
+
+  function makeCalendarEvent(assignment, eventType) {
+    const labels = {
+      "preparation-start": "開始準備",
+      preparation: "準備中",
+      deadline: "截止",
+      completed: "已完成"
+    };
+    return $("<button>").attr({
+      type: "button", "data-calendar-edit": assignment.id,
+      "aria-label": `${labels[eventType]}：${assignment.title}（${assignment.course}）`
+    }).addClass(`calendar-event event-${eventType}`).text(`${labels[eventType]} · ${assignment.title}`);
+  }
+
+  function getCalendarEvents(dateText) {
+    return [...assignments]
+      .sort((a, b) => a.deadline.localeCompare(b.deadline))
+      .map((assignment) => ({ assignment, eventType: AssignmentUtils.getCalendarEventType(assignment, dateText) }))
+      .filter((event) => event.eventType !== null);
+  }
+
+  function renderCalendar() {
+    const year = shownMonth.getFullYear();
+    const month = shownMonth.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const dayCount = new Date(year, month + 1, 0).getDate();
+    const leadingDays = firstDay.getDay();
+    const cellCount = Math.ceil((leadingDays + dayCount) / 7) * 7;
+    const weekdayNames = ["日", "一", "二", "三", "四", "五", "六"];
+
+    $("#calendar-month").text(`${year} 年 ${month + 1} 月`);
+    const $grid = $("#calendar-grid").empty();
+    weekdayNames.forEach((weekday) => $grid.append($("<span>").addClass("calendar-weekday").text(weekday)));
+
+    for (let index = 0; index < cellCount; index += 1) {
+      const date = new Date(year, month, index - leadingDays + 1);
+      const dateText = toLocalDateString(date);
+      const isCurrentMonth = date.getMonth() === month;
+      const $day = $("<div>").addClass(`calendar-day ${isCurrentMonth ? "" : "muted-day"} ${dateText === todayText ? "is-today" : ""}`);
+      $day.append($("<span>").addClass("calendar-day-number").text(date.getDate()));
+      const $events = $("<div>").addClass("calendar-day-events");
+      getCalendarEvents(dateText).forEach(({ assignment, eventType }) => {
+        $events.append(makeCalendarEvent(assignment, eventType));
+      });
+      $day.append($events);
+      $grid.append($day);
+    }
+
+    // 手機版使用有作業的日期清單，避免月曆格子過窄而看不清作業名稱。
+    const $agenda = $("#calendar-agenda").empty();
+    $agenda.prop("hidden", false);
+    let agendaCount = 0;
+    for (let day = 1; day <= dayCount; day += 1) {
+      const dateText = toLocalDateString(new Date(year, month, day));
+      const events = getCalendarEvents(dateText);
+      if (events.length === 0) continue;
+      agendaCount += events.length;
+      const $dayRow = $("<section>").addClass("agenda-day");
+      $dayRow.append($("<h3>").text(formatDate(dateText)));
+      const $eventList = $("<div>").addClass("agenda-events");
+      events.forEach(({ assignment, eventType }) => $eventList.append(makeCalendarEvent(assignment, eventType)));
+      $dayRow.append($eventList);
+      $agenda.append($dayRow);
+    }
+    if (agendaCount === 0) {
+      $agenda.append($("<p>").addClass("agenda-empty").text("這個月目前沒有作業行程。"));
+    }
   }
 
   function renderPagination(totalPages) {
@@ -237,7 +307,14 @@ $(function () {
     renderAssignments();
   });
 
-  $("[data-month]").on("click", () => window.alert("月份切換功能會在行事曆階段加入。"));
+  $("[data-month]").on("click", function () {
+    shownMonth.setMonth(shownMonth.getMonth() + Number($(this).attr("data-month")));
+    renderCalendar();
+  });
+  $("#calendar-grid, #calendar-agenda").on("click", "[data-calendar-edit]", function () {
+    const assignment = assignments.find((item) => item.id === $(this).attr("data-calendar-edit"));
+    if (assignment) openForm(assignment);
+  });
   $("#today-label").text(new Intl.DateTimeFormat("zh-TW", {
     year: "numeric", month: "long", day: "numeric", weekday: "long"
   }).format(new Date()));

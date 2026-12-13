@@ -68,10 +68,10 @@
 
       <section class="view" id="view-calendar" aria-labelledby="calendar-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">CALENDAR</p><h1 id="calendar-title">行事曆</h1><p class="subheading">在月曆上查看準備期間與作業期限。</p></div></div>
-        <section class="panel calendar-panel"><div class="calendar-toolbar"><button class="icon-button" type="button" aria-label="上個月" data-month="-1">‹</button><h2 id="calendar-month">2026 年 12 月</h2><button class="icon-button" type="button" aria-label="下個月" data-month="1">›</button></div>
-          <div class="calendar-grid" aria-label="月曆示意"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-            <i class="muted-day">29</i><i class="muted-day">30</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i><i>31</i><i class="muted-day">1</i><i class="muted-day">2</i>
-          </div><p class="calendar-hint">作業的準備日期與截止日期會顯示在對應日期上。</p>
+        <section class="panel calendar-panel"><div class="calendar-toolbar"><button class="icon-button" type="button" aria-label="上個月" data-month="-1">‹</button><h2 id="calendar-month"></h2><button class="icon-button" type="button" aria-label="下個月" data-month="1">›</button></div>
+          <div class="calendar-grid" id="calendar-grid" aria-label="月曆"></div>
+          <div class="calendar-agenda" id="calendar-agenda" hidden></div>
+          <p class="calendar-hint">作業準備期間以淺色顯示；點選作業即可查看或編輯。</p>
         </section>
       </section>
 
