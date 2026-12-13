@@ -94,6 +94,7 @@ $(function () {
     $("#select-all-assignments").prop("checked", visibleIds.length > 0 && visibleIds.every((id) => selectedAssignmentIds.has(id)));
     $("#selected-count-label").text(`已選取 ${selectedAssignmentIds.size} 項`);
     renderCalendar();
+    if ($("#view-statistics").hasClass("is-visible")) AssignmentCharts.render(assignments);
   }
 
   function makeCalendarEvent(assignment, eventType) {
@@ -204,6 +205,7 @@ $(function () {
     $(`.nav-link[data-view='${viewName}']`).addClass("is-active");
     $(".view").removeClass("is-visible").prop("hidden", true);
     $(`#view-${viewName}`).prop("hidden", false).addClass("is-visible");
+    if (viewName === "statistics") AssignmentCharts.render(assignments);
     window.location.hash = viewName;
   });
 

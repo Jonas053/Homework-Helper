@@ -7,8 +7,10 @@
   <title>課程作業小幫手</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
   <script src="js/storage.js" defer></script>
   <script src="js/assignment-utils.js" defer></script>
+  <script src="js/statistics.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -60,9 +62,9 @@
       <section class="view" id="view-statistics" aria-labelledby="statistics-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">PROGRESS</p><h1 id="statistics-title">統計圖表</h1><p class="subheading">透過簡單圖表回顧自己的作業進度。</p></div></div>
         <div class="chart-grid">
-          <article class="panel chart-panel"><h2>作業完成率</h2><p>已完成與未完成的比例</p><div class="chart-placeholder"><span class="donut"></span><span>尚無作業資料</span></div></article>
-          <article class="panel chart-panel"><h2>各課程作業數</h2><p>比較不同課程的作業數量</p><div class="bar-placeholder"><i></i><i></i><i></i><i></i><i></i></div><div class="placeholder-caption">新增作業後顯示統計</div></article>
-          <article class="panel chart-panel chart-wide"><h2>每週完成數</h2><p>依完成日期觀察每週進度</p><div class="line-placeholder"><span>尚無完成紀錄</span><svg viewBox="0 0 600 90" role="img" aria-label="每週完成數圖表示意"><path d="M0 70 C80 60 90 75 150 50 S250 62 300 35 S400 50 450 24 S540 42 600 10"/></svg></div></article>
+          <article class="panel chart-panel"><h2>作業完成率</h2><p>已完成與未完成的比例</p><p class="chart-summary" id="completion-summary">完成率 0%</p><div class="chart-container"><canvas id="completion-chart" aria-label="作業完成率圓環圖"></canvas><p class="chart-empty" id="completion-empty" hidden>新增作業後會顯示完成比例。</p></div></article>
+          <article class="panel chart-panel"><h2>各課程作業數</h2><p>比較不同課程的作業數量</p><div class="chart-container course-chart-container"><canvas id="course-chart" aria-label="各課程作業數長條圖"></canvas><p class="chart-empty" id="course-empty" hidden>新增作業後會顯示課程統計。</p></div></article>
+          <article class="panel chart-panel chart-wide"><h2>每週完成數</h2><p>依完成日期觀察最近八週（週一至週日）</p><div class="chart-container weekly-chart-container"><canvas id="weekly-chart" aria-label="每週完成數折線圖"></canvas><p class="chart-empty" id="weekly-empty" hidden>最近八週沒有完成紀錄。</p></div></article>
         </div>
       </section>
 
