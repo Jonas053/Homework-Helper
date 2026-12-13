@@ -11,6 +11,7 @@
   <script src="js/storage.js" defer></script>
   <script src="js/assignment-utils.js" defer></script>
   <script src="js/statistics.js" defer></script>
+  <script src="js/data.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -56,6 +57,17 @@
           <div class="assignment-list" id="all-assignment-list"></div>
           <nav class="pagination" id="assignment-pagination" aria-label="作業清單分頁" hidden></nav>
           <div class="empty-state compact" id="assignment-empty"><span class="empty-icon">▤</span><h3>清單目前是空的</h3><p>新增作業後，這裡會顯示作業名稱、課程與期限。</p></div>
+        </section>
+        <section class="panel data-panel" aria-labelledby="data-title">
+          <div class="panel-heading"><div><h2 id="data-title">資料備份</h2><p>使用 JSON 檔案匯出備份，或從備份匯入作業。</p></div></div>
+          <div class="data-actions">
+            <button class="button button-secondary" type="button" data-action="export">匯出 JSON</button>
+            <label class="button button-secondary file-button" for="import-file">選擇 JSON 匯入</label>
+            <input id="import-file" type="file" accept=".json,application/json" hidden>
+            <label class="overwrite-option"><input id="overwrite-existing" type="checkbox"> 覆蓋目前全部作業</label>
+          </div>
+          <p class="data-help">預設以合併方式匯入；若作業 ID 已存在會略過。勾選覆蓋後，匯入前會再次確認。</p>
+          <p class="data-message" id="data-message" role="status" aria-live="polite" hidden></p>
         </section>
       </section>
 

@@ -197,6 +197,10 @@ $(function () {
     $dialog[0].showModal();
   }
 
+  function showDataMessage(message, isError = false) {
+    $("#data-message").toggleClass("is-error", isError).text(message).prop("hidden", false);
+  }
+
   // 頁面切換仍以同一份 HTML 呈現不同功能區。
   $("[data-view]").on("click", function (event) {
     event.preventDefault();
@@ -211,6 +215,68 @@ $(function () {
 
   $("[data-action='add']").on("click", () => openForm());
   $("[data-action='close']").on("click", () => $dialog[0].close());
+
+  // 匯出包含格式版本與匯出時間的 JSON 備份檔。
+  $("[data-action='export']").on("click", function () {
+    const backup = AssignmentBackup.createBackup(assignments);
+    const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `course-assignments-${todayText}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showDataMessage(`已匯出 ${assignments.length} 項作業備份。`);
+  });
+
+  // 先完整驗證檔案，再合併或覆蓋；失敗時不會改動現有資料。
+  $("#import-file").on("change", async function () {
+    const input = this;
+    const file = input.files[0];
+    if (!file) return;
+    showDataMessage("正在讀取並檢查備份檔…");
+
+    try {
+      const backup = JSON.parse(await file.text());
+      const result = AssignmentBackup.validateBackup(backup);
+      if (!result.valid) {
+        showDataMessage(`匯入失敗：${result.error}`, true);
+        return;
+      }
+
+      let nextAssignments;
+      if ($("#overwrite-existing").prop("checked")) {
+        const accepted = window.confirm(`即將以備份中的 ${result.assignments.length} 項作業，取代目前的 ${assignments.length} 項作業。這個動作無法自動復原，確定要繼續嗎？`);
+        if (!accepted) {
+          showDataMessage("已取消匯入，現有作業沒有變更。");
+          return;
+        }
+        nextAssignments = result.assignments;
+      } else {
+        const mergeResult = AssignmentBackup.mergeAssignments(assignments, result.assignments);
+        nextAssignments = mergeResult.assignments;
+        saveAssignments(nextAssignments);
+        currentPage = 1;
+        selectedAssignmentIds.clear();
+        renderAssignments();
+        showDataMessage(`匯入完成：新增 ${mergeResult.addedCount} 項，略過 ${mergeResult.skippedCount} 項重複 ID 作業。`);
+        return;
+      }
+
+      saveAssignments(nextAssignments);
+      currentPage = 1;
+      selectedAssignmentIds.clear();
+      renderAssignments();
+      showDataMessage(`已覆蓋匯入 ${nextAssignments.length} 項作業。`);
+    } catch (error) {
+      showDataMessage("匯入失敗：檔案不是有效 JSON，或本機儲存空間無法寫入。", true);
+      console.error("匯入備份失敗：", error);
+    } finally {
+      input.value = "";
+    }
+  });
 
   // 編輯表單沿用新增表單，保留原 ID、完成狀態與完成日期。
   $("#assignment-form").on("submit", function (event) {
