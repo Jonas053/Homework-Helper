@@ -6,3 +6,10 @@
 - 完成桌面與手機版的基本版面、導覽切換及示意空狀態。
 - 在互動 JavaScript 加上繁體中文註解，說明頁面切換與提示用途。
 - 目前尚未實作作業儲存、正式月曆資料或圖表計算。
+
+## 2026-12-13｜第二階段：作業資料與本機保存
+
+- 定義作業資料欄位：id、title、course、description、deadline、preparationDays、completed、completedAt。
+- 新增表單欄位驗證，並將作業保存到 LocalStorage。
+- 主頁顯示近期未完成作業，作業管理區顯示所有作業並依截止日排序。
+- 在 `storage.js` 與 `app.js` 加入繁體中文註解，說明保存、表單和安全呈現用途。
